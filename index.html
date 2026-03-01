@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VismarAPP 2026</title>
+    <style>
+        :root { 
+            --ral1007: #E8A200; --dark: #1a1a1a; --white: #ffffff; 
+            --bg-body: var(--ral1007); --bg-card: var(--white);
+            --text-main: var(--dark); --border-table: #ccc;
+        }
+        body.night-mode { --bg-body: #0a0a0a; --bg-card: #222; --text-main: #eee; --border-table: #444; }
+
+        body { font-family: 'Segoe UI', Arial, sans-serif; background-color: var(--bg-body); margin: 0; padding: 0; color: var(--text-main); transition: background 0.3s; padding-bottom: 90px; }
+        
+        .nav-tabs { display: flex; background: #000; position: fixed; bottom: 0; width: 100%; z-index: 1000; border-top: 4px solid var(--ral1007); height: 75px; }
+        .tab-link { flex: 1; padding: 10px 2px; border: none; background: none; color: #888; font-weight: 800; cursor: pointer; text-transform: uppercase; font-size: 0.55em; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .tab-link.active { color: var(--ral1007); background: rgba(232, 162, 0, 0.1); }
+        .tab-link span { font-size: 1.4em; margin-bottom: 3px; }
+
+        .app-container { max-width: 600px; margin: 10px auto; padding: 0 10px; }
+        .app-card { background: var(--bg-card); border-radius: 12px; box-shadow: 0 8px 20px rgba(0,0,0,0.3); overflow: hidden; margin-bottom: 20px; border: 1px solid #333; }
+        .header { background: #000; color: var(--ral1007); padding: 15px; text-align: center; border-bottom: 4px solid var(--ral1007); }
+        .header h1 { margin: 0; font-size: 1.3em; letter-spacing: 2px; }
+        
+        .tab-content { display: none; padding: 15px; }
+        .tab-content.active { display: block; }
+
+        label { display: block; font-weight: bold; font-size: 0.75em; margin: 10px 0 4px; text-transform: uppercase; }
+        input, select { width: 100%; padding: 12px; border: 2px solid #ccc; border-radius: 8px; font-size: 16px; box-sizing: border-box; background: var(--bg-card); color: var(--text-main); }
+
+        .res-area { background: #000; color: var(--ral1007); padding: 20px; border-radius: 15px; text-align: center; margin-top: 15px; border: 2px solid var(--ral1007); box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .res-big { font-size: 2.3em; font-weight: 900; display: block; }
+        
+        .night-toggle { position: fixed; bottom: 90px; right: 20px; background: #000; color: var(--ral1007); width: 50px; height: 50px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 2000; border: 2px solid var(--ral1007); box-shadow: 0 4px 10px rgba(0,0,0,0.5); font-size: 1.4em; }
+
+        .btn-call { display: flex; align-items: center; justify-content: space-between; background: var(--bg-card); padding: 16px; border-radius: 10px; margin-bottom: 8px; text-decoration: none; color: var(--text-main); font-weight: bold; border: 1px solid var(--border-table); border-left: 6px solid var(--ral1007); }
+        .footer { text-align: center; padding: 20px; font-size: 0.7em; font-weight: bold; opacity: 0.7; }
+        
+        .olr-section { background: #000; color: var(--ral1007); font-weight: bold; padding: 10px; margin-top: 15px; text-transform: uppercase; font-size: 0.8em; border-radius: 4px; letter-spacing: 1px; }
+        .olr-table, .ttpcp-table { width: 100%; border-collapse: collapse; font-size: 0.9em; margin: 5px 0 15px; }
+        .olr-table td, .ttpcp-table td { padding: 12px 10px; border-bottom: 1px solid var(--border-table); }
+        .olr-table td:last-child, .ttpcp-table td:last-child { text-align: right; font-weight: 900; }
+        
+        .ttpcp-table th { background: #333; color: var(--ral1007); padding: 10px; text-align: left; text-transform: uppercase; font-size: 0.7em; letter-spacing: 1px; }
+        .ttpcp-table tr:nth-child(even) { background: rgba(0,0,0,0.03); }
+        body.night-mode .ttpcp-table tr:nth-child(even) { background: rgba(255,255,255,0.03); }
+    </style>
+</head>
+<body>
+
+<div class="night-toggle" onclick="toggleNight()">🌙</div>
+
+<div class="app-container">
+    <div class="app-card">
+        <div class="header"><h1>VismarAPP</h1><div style="color:white; font-size:0.8em;">CAMILLO VISMARA SA</div></div>
+
+        <div id="carico" class="tab-content active">
+            <label>Trattore a Sella</label>
+            <select id="trattore" onchange="calcolaCarico()">
+                <option value="">-- Seleziona Trattore --</option>
+                <option value="8540" data-id="109" data-tipo="leggero" data-no="Goldhofer 1, Nooteboom, Müller">Volvo FMX (109) - 8540kg</option>
+                <option value="8560" data-id="072" data-tipo="leggero" data-no="Goldhofer 1, Nooteboom">Volvo FMX (072) - 8560kg</option>
+                <option value="8715" data-id="217" data-tipo="leggero" data-no="Goldhofer 1, Nooteboom">Volvo FMX (217) - 8715kg</option>
+                <option value="8000" data-id="220" data-tipo="leggero" data-no="Goldhofer 1, Nooteboom, Müller">Renault Linea (220) - 8000kg</option>
+                <option value="10300" data-id="027" data-tipo="pesante" data-no="Müller">Volvo FH500 (027) - 10300kg</option>
+                <option value="10420" data-id="289" data-tipo="pesante" data-no="Müller">Volvo FH650 (289) - 10420kg</option>
+                <option value="14610" data-id="273" data-tipo="pesante" data-no="Müller">Mercedes SLT (273) - 14610kg</option>
+                <option value="15615" data-id="121" data-tipo="pesante" data-no="Nooteboom, Goldhofer 1">Scania R500 (121) - 15615kg</option>
+                <option value="13480" data-id="043" data-tipo="pesante" data-no="Zorzi 13, Merker">Volvo FH750 no gru (043) - 13480kg</option>
+                <option value="20140" data-id="043.1" data-tipo="pesante" data-no="Zorzi 13, Merker">Volvo FH750 con gru (043.1) - 20140kg</option>
+            </select>
+            
+            <label>Semirimorchio</label>
+            <select id="rimorchio" onchange="calcolaCarico()">
+                <option value="">-- Seleziona Rimorchio --</option>
+                <option value="6060" data-id="zorzi12" data-max="40000">Zorzi 12.5m (Tutti) - 6060kg</option>
+                <option value="5850" data-id="106" data-max="40000">Zorzi 13m (106) - 5850kg</option>
+                <option value="7120" data-id="033" data-max="40000">Merker 13m (033) - 7120kg</option>
+                <option value="4900" data-id="097" data-max="36000">Biga corta (097) - 4900kg</option>
+                <option value="5600" data-id="050" data-max="36000">Biga lunga (050) - 5600kg</option>
+                <option value="4820" data-id="085" data-max="40000">Sansavini corto (85) - 4820kg</option>
+                <option value="6020" data-id="081" data-max="40000">Sansavini lungo (081) - 6020kg</option>
+                <option value="7900" data-id="049" data-max="40000">Carlux Telonato (049) - 7900kg</option>
+                <option value="3100" data-id="067" data-max="36000">Müller (067) - 3100kg</option>
+                <option value="9600" data-id="222" data-max="40000">Bertoja 1 (222) - 9600kg</option>
+                <option value="9200" data-id="232" data-max="40000">Bertoja 2 (232) - 9200kg</option>
+                <option value="11920" data-id="052" data-max="40000">Goldhofer 1 (052) - 11920kg</option>
+                <option value="9900" data-id="100" data-max="40000">Goldhofer 2 (100) - 9900kg</option>
+                <option value="14920" data-id="040" data-max="40000">Rigaudo 1 (040) - 14920kg</option>
+                <option value="9400" data-id="131" data-max="40000">Rigaudo 2 (131) - 9400kg</option>
+                <option value="12660" data-id="113" data-max="40000">Rigaudo 3 (113) - 12660kg</option>
+                <option value="14640" data-id="073" data-max="40000">Faymonville 1 (073) - 14640kg</option>
+                <option value="17400" data-id="283" data-max="40000">Faymonville 2 (283) - 17400kg</option>
+                <option value="29300" data-id="277" data-max="40000">Nooteboom (277) - 29300kg</option>
+            </select>
+
+            <div id="container-p44" style="background:rgba(232, 162, 0, 0.1); padding:15px; border-radius:12px; border:2px dashed var(--ral1007); margin:15px 0; display:none; justify-content:space-between; align-items:center;">
+                <span style="font-weight:bold;">PERMESSO 44 TON</span>
+                <input type="checkbox" id="p44" onchange="calcolaCarico()" style="width:28px; height:28px;">
+            </div>
+
+            <div id="alert-carico" style="display:none; background:#d32f2f; color:white; padding:15px; border-radius:10px; text-align:center; font-weight:bold; margin-top:15px;">⚠️ COMBINAZIONE VIETATA</div>
+            
+            <div id="res-carico" class="res-area" style="display:none">
+                <small style="font-weight: bold;">CARICO UTILE MASSIMO</small>
+                <span id="carico-val" class="res-big">--</span>
+                <small id="info-peso-max"></small>
+                <br><small>TARA TOTALE: <span id="taraTot">0</span> kg</small>
+            </div>
+        </div>
+
+        <div id="ancoraggio" class="tab-content">
+            <label>Peso Merce (kg)</label><input type="number" id="pesoA" value="10000" oninput="calcAnc()">
+            <label>Attrito μ</label>
+            <select id="muA" onchange="calcAnc()">
+                <option value="0.2">0.2 (Metallo)</option>
+                <option value="0.4">0.4 (Legno)</option>
+                <option value="0.6" selected>0.6 (Gomma antisivolo)</option>
+            </select>
+            <label>STF Cinghia (daN)</label><input type="number" id="stfA" value="500" oninput="calcAnc()">
+            <label>Indice K (Angolari)</label>
+            <select id="kA" onchange="calcAnc()">
+                <option value="1.5">1.5 (Senza angolari)</option>
+                <option value="2" selected>2.0 (Con angolari)</option>
+            </select>
+            <div class="res-area">
+                <small style="font-weight: bold;">CINGHIE NECESSARIE (Ancoraggio verso il basso):</small>
+                <span id="resAnc" class="res-big">--</span>
+            </div>
+        </div>
+
+        <div id="ttpcp" class="tab-content">
+            <div class="olr-section">PESI TOTALI PER TTPCP</div>
+            <table class="ttpcp-table">
+                <thead><tr><th>N°</th><th>Veicolo</th><th>Peso (t)</th></tr></thead>
+                <tbody>
+                    <tr><td>19</td><td>Volvo 4 assi</td><td>32 t</td></tr>
+                    <tr><td>21</td><td>Renault Lander</td><td>18 t</td></tr>
+                    <tr><td>27</td><td>Volvo FH12 500</td><td>26 t</td></tr>
+                    <tr><td>33</td><td>Merker</td><td>36 t</td></tr>
+                    <tr><td>40</td><td>Rigaudo 1</td><td>46 t</td></tr>
+                    <tr><td>43</td><td>Volvo Fassi</td><td>26 t</td></tr>
+                    <tr><td>49</td><td>Carlux telonato</td><td>36 t</td></tr>
+                    <tr><td>50</td><td>Biga lunga</td><td>29 t</td></tr>
+                    <tr><td>52</td><td>Goldhofer 1</td><td>47 t</td></tr>
+                    <tr><td>67</td><td>Müller</td><td>18 t</td></tr>
+                    <tr><td>72</td><td>Volvo FMX</td><td>18 t</td></tr>
+                    <tr><td>73</td><td>Faymonville 1</td><td>43 t</td></tr>
+                    <tr><td>80</td><td>Scania 4 assi</td><td>32 t</td></tr>
+                    <tr><td>81</td><td>Sansavini 1</td><td>36 t</td></tr>
+                    <tr><td>85</td><td>Sansavini 2</td><td>38 t</td></tr>
+                    <tr><td>97</td><td>Biga corta</td><td>29 t</td></tr>
+                    <tr><td>100</td><td>Goldhofer 2</td><td>40 t</td></tr>
+                    <tr><td>106</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>109</td><td>Volvo FMX</td><td>18 t</td></tr>
+                    <tr><td>113</td><td>Rigaudo 3</td><td>47 t</td></tr>
+                    <tr><td>121</td><td>Scania Palfinger</td><td>26 t</td></tr>
+                    <tr><td>123</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>124</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>129</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>131</td><td>Rigaudo 2</td><td>42 t</td></tr>
+                    <tr><td>132</td><td>Iveco 5ton</td><td>5 t</td></tr>
+                    <tr><td>133</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>134</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>161</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>162</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>163</td><td>Zorzi</td><td>37.5 t</td></tr>
+                    <tr><td>216</td><td>Volvo FM 3 assi</td><td>26 t</td></tr>
+                    <tr><td>217</td><td>Volvo FMX</td><td>18 t</td></tr>
+                    <tr><td>220</td><td>Volvo linea</td><td>18 t</td></tr>
+                    <tr><td>222</td><td>Bertoja 1</td><td>36 t</td></tr>
+                    <tr><td>232</td><td>Bertoja 2</td><td>36 t</td></tr>
+                    <tr><td>272</td><td>Man Palfinger</td><td>32 t</td></tr>
+                    <tr><td>273</td><td>Mercedes 4 assi</td><td>32 t</td></tr>
+                    <tr><td>277</td><td>Nooteboom 4+2</td><td>78 t</td></tr>
+                    <tr><td>283</td><td>Faymonville 2</td><td>82 t</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div id="olr" class="tab-content">
+            <div class="olr-section">Ore di guida</div>
+            <table class="olr-table">
+                <tr><td>Al giorno</td><td>9 ore</td></tr>
+                <tr><td>Estensione (2x sett.)</td><td>10 ore</td></tr>
+                <tr><td>Settimanale</td><td>56 ore</td></tr>
+                <tr><td>In due settimane</td><td>90 ore</td></tr>
+            </table>
+            <div class="olr-section">Ore lavorative</div>
+            <table class="olr-table">
+                <tr><td>Settimanale Max</td><td>60 ore</td></tr>
+                <tr><td>Media (26 sett.)</td><td>48 ore</td></tr>
+            </table>
+            <div class="olr-section">Pause</div>
+            <table class="olr-table">
+                <tr><td>Guida (ogni 4.5h)</td><td>45 min</td></tr>
+                <tr><td>Lavoro (dopo 6h)</td><td>30 min</td></tr>
+                <tr><td>Lavoro (dopo 9h)</td><td>45 min</td></tr>
+            </table>
+            <div class="olr-section">Riposo</div>
+            <table class="olr-table">
+                <tr><td>Giornaliero Regolare</td><td>11 ore</td></tr>
+                <tr><td>Giornaliero Ridotto</td><td>9 ore</td></tr>
+                <tr><td>Settimanale Regolare</td><td>45 ore</td></tr>
+                <tr><td>Settimanale Ridotto</td><td>24 ore</td></tr>
+            </table>
+        </div>
+
+        <div id="numeri" class="tab-content">
+            <a href="tel:+41795280341" class="btn-call">Picchetto Officina Vismara <span>Chiama</span></a>
+            <a href="tel:+41916042000" class="btn-call">Agustoni Soccorso Stradale<span>Chiama</span></a>
+            <a href="tel:+41918805555" class="btn-call">Wolfi Soccorso Stradale <span>Chiama</span></a>
+            <a href="tel:117" class="btn-call">Polizia <span>117</span></a>
+            <a href="tel:118" class="btn-call">Pompieri <span>118</span></a>
+            <a href="tel:144" class="btn-call">Ambulanza <span>144</span></a>
+        </div>
+
+        <div class="footer">© 2026 Sacha Vismara | Camillo Vismara SA.<br><i>tutti i diritti riservati | Supporto ausiliario, non sostituisce la documentazione ufficiale.</i></div>
+    </div>
+</div>
+
+<nav class="nav-tabs">
+    <button class="tab-link active" onclick="switchTab('carico')"><span>🚛</span>Carico</button>
+    <button class="tab-link" onclick="switchTab('ancoraggio')"><span>✔️</span>Ancoraggio</button>
+    <button class="tab-link" onclick="switchTab('ttpcp')"><span>💰</span>TTPCP</button>
+    <button class="tab-link" onclick="switchTab('olr')"><span>🕒</span>OLR</button>
+    <button class="tab-link" onclick="switchTab('numeri')"><span>📞</span>Numeri</button>
+</nav>
+
+<script>
+    function triggerVibrate(pattern = 200) {
+        if ("vibrate" in navigator) navigator.vibrate(pattern);
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-link').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+        window.scrollTo(0,0);
+    }
+
+    function toggleNight() {
+        document.body.classList.toggle('night-mode');
+        document.querySelector('.night-toggle').innerText = document.body.classList.contains('night-mode') ? '☀️' : '🌙';
+    }
+
+    function calcolaCarico() {
+        const tSel = document.getElementById('trattore');
+        const rSel = document.getElementById('rimorchio');
+        const p44Check = document.getElementById('p44');
+        
+        if (!tSel.value || !rSel.value) return;
+
+        const esclusioni = tSel.options[tSel.selectedIndex].getAttribute('data-no');
+        const rNome = rSel.options[rSel.selectedIndex].text;
+        const vietato = esclusioni && esclusioni.split(',').some(no => rNome.toLowerCase().includes(no.trim().toLowerCase()));
+        
+        if (vietato) {
+            document.getElementById('alert-carico').style.display = 'block';
+            document.getElementById('res-carico').style.display = 'none';
+            triggerVibrate([300, 100, 300]);
+        } else {
+            document.getElementById('alert-carico').style.display = 'none';
+            document.getElementById('res-carico').style.display = 'block';
+            
+            const tTipo = tSel.options[tSel.selectedIndex].getAttribute('data-tipo');
+            const rMaxOrig = parseInt(rSel.options[rSel.selectedIndex].getAttribute('data-max'));
+            const rID = rSel.options[rSel.selectedIndex].getAttribute('data-id');
+
+            let limite = rMaxOrig;
+
+            // REGOLA RICHIESTA: Se Faymonville 1 (ID 073) incontra trattore leggero -> 36t
+            if (rID === "073" && tTipo === "leggero") {
+                limite = 36000;
+            } 
+            // Se trattore PESANTE e rimorchio da 40t -> abilita Permesso 44
+            else if (tTipo === "pesante" && rMaxOrig >= 40000) {
+                if (p44Check.checked) limite = 44000;
+            }
+
+            // Mostra il checkbox P44 solo per i pesanti su rimorchi non limitati a 36 (come Müller o Bighe)
+            document.getElementById('container-p44').style.display = (tTipo === "pesante" && rMaxOrig >= 40000) ? 'flex' : 'none';
+
+            const tara = parseInt(tSel.value) + parseInt(rSel.value);
+            document.getElementById('carico-val').innerText = (limite - tara).toLocaleString() + " kg";
+            document.getElementById('taraTot').innerText = tara.toLocaleString();
+            document.getElementById('info-peso-max').innerText = "Calcolato su " + (limite / 1000) + " ton";
+        }
+    }
+
+    function calcAnc() {
+        const peso = parseFloat(document.getElementById('pesoA').value) || 0;
+        const mu = parseFloat(document.getElementById('muA').value);
+        const stf = parseFloat(document.getElementById('stfA').value) || 1;
+        const k = parseFloat(document.getElementById('kA').value);
+        const n = Math.ceil((peso * (0.8 - mu)) / (k * mu * stf));
+        const result = n > 0 ? Math.max(2, n) : 2;
+        document.getElementById('resAnc').innerText = result;
+        if (result > 15) triggerVibrate(200);
+    }
+    
+    calcAnc();
+</script>
+</body>
+</html>
